@@ -69,9 +69,9 @@ var toks=(sa(q).match(/[a-z0-9]+/g)||[]).filter(function(w){return !STOP[w]}).ma
 var qc=codeNorm(q);
 var looks=/^[A-Za-z0-9\-\.\/ ]+$/.test(q)&&/[0-9]/.test(q)&&q.replace(/\s/g,'').length>=4&&toks.length<=2;
 var sc=[];
-if(looks||/^[0-9]+$/.test(q.trim())){rows.forEach(function(o){var s=0;if(qc&&o.codes.indexOf(qc)>=0)s=1000;else if(qc.length===6&&/^[0-9]+$/.test(o.clave)&&o.clave.length>6&&o.clave.slice(-6)===qc)s=500;if(s)sc.push({o:o,s:s})})}
-if(!sc.length&&toks.length){rows.forEach(function(o){if(!o.vig)return;var nm=0;
-toks.forEach(function(t){if(o.ht.some(function(n){return n===t||(t.length>3&&n.indexOf(t)===0)||(n.length>=3&&t.length>n.length&&t.indexOf(n)===0)}))nm++});
+if(looks||/^[0-9]+$/.test(q.trim())){rows.forEach(function(o){var s=0;if(qc&&o.codes.indexOf(qc)>=0)s=1000;else if(qc.length===6&&o.codes.some(function(c){return /^[0-9]+$/.test(c)&&c.length>6&&c.slice(-6)===qc}))s=500;if(s)sc.push({o:o,s:s})})}
+if(!sc.length&&toks.length&&!(/^[0-9]+$/.test(q.trim())&&qc.length>=4)){rows.forEach(function(o){if(!o.vig)return;var nm=0;
+toks.forEach(function(t){if(o.ht.some(function(n){return n===t||(t.length>3&&n.indexOf(t)===0)||(/^[a-z]+$/.test(t)&&n.length>=3&&t.length>n.length&&t.indexOf(n)===0)}))nm++});
 if(nm<toks.length)return;sc.push({o:o,s:nm*10-Math.min(o.desc.length,80)/100})})}
 sc.sort(function(a,b){return b.s-a.s});return sc}
 // ---------- pantalla ----------
