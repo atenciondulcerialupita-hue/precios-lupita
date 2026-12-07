@@ -72,7 +72,7 @@ var qc=codeNorm(q);var qd=String(q).replace(/\D/g,'');
 var looks=/^[A-Za-z0-9\-\.\/ ]+$/.test(q)&&/[0-9]/.test(q)&&q.replace(/\s/g,'').length>=4&&toks.length<=2;
 var sc=[];
 if(looks||/^[0-9]+$/.test(q.trim())){rows.forEach(function(o){var s=0;if(qc&&o.codes.indexOf(qc)>=0)s=1000;else if(qd.length>=5&&qd.length<=8&&/^[0-9]+$/.test(q.trim())&&o.raw.some(function(c){return c.length>qd.length&&c.slice(-qd.length)===qd}))s=500;if(s)sc.push({o:o,s:s})})}
-if(!sc.length&&toks.length&&!(/^[0-9]+$/.test(q.trim())&&qc.length>=4)){rows.forEach(function(o){if(!o.vig)return;var pts=0,ok=true;
+if(!sc.length&&toks.length&&!(/^[0-9]+$/.test(q.trim())&&qc.length>=4)){rows.forEach(function(o){var pts=0,ok=true;
 for(var k=0;k<toks.length;k++){var t=toks[k],best=0;
 for(var m=0;m<o.ht.length;m++){var n=o.ht[m],v=0;
 if(n===t)v=3;else if(t.length>=2&&n.indexOf(t)===0)v=2;else if(/^[a-z]+$/.test(t)&&n.length>=3&&t.length>n.length&&t.indexOf(n)===0)v=1;
@@ -80,7 +80,7 @@ if(v>best){best=v;if(v===3)break}}
 if(!best){ok=false;break}pts+=best}
 if(!ok)return;
 var nn=sa(o.nombre||o.desc);if(nn.indexOf(sa(q.trim()))===0)pts+=5;
-sc.push({o:o,s:pts*10-Math.min(o.desc.length,80)/100})})}
+sc.push({o:o,s:pts*10-Math.min(o.desc.length,80)/100-(o.vig?0:1000)})})}
 sc.sort(function(a,b){return b.s-a.s});return sc}
 // ---------- pantalla ----------
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -108,7 +108,7 @@ var img=o.img&&navigator.onLine?'<img src="'+esc(o.img)+'" alt="" loading="lazy"
 var pr=o.pu>0?'<div class="pr">'+money(o.pu)+'</div>':'<div class="pr" style="font-size:22px;color:#b3261e">Sin precio · pregunta al encargado</div>';
 var mh=may?'<div class="may"><span>Mayoreo desde '+esc(o.qm)+' pzas</span><span>'+money(o.pm)+'</span></div>':'';
 var sub=[o.pres,o.uv?'precio por '+o.uv:''].filter(Boolean).join(' · ');var bx=o.cc?'<div class="box">'+(/^bulto/i.test(o.uv)?'Bulto':'Caja')+' con '+esc(String(o.cc).replace(/\bpzs\b/i,'pzas'))+'</div>':'';
-var bad=o.vig?'':'<div class="bad">NO VIGENTE</div>';
+var bad=o.vig?'':'<div class="bad">NO VIGENTE · REVISAR</div>';
 h+='<div class="card">'+img+'<div class="bd"><div class="nm">'+esc(o.nombre||o.desc)+'</div>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+bx+bad+pr+mh+'<div class="cd">Clave: '+esc(o.clave)+(o.alt?' · Código: '+esc(o.alt):'')+'</div></div></div>'});
 if(sc.length>r.length)h+='<div class="msg">Mostrando '+r.length+' de '+sc.length+'. Escribe más palabras para afinar.</div>';
 $('res').innerHTML=h}
