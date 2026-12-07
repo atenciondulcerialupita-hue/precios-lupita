@@ -43,6 +43,7 @@ button.alt{background:#fff;color:var(--pk);border:2px solid var(--pk)}
 <div class="row" style="margin-top:8px"><button class="alt" id="scan" style="flex:1">📷 Escanear código de barras</button><button class="alt" id="upd" title="Actualizar precios">🔄</button></div>
 <div id="res"><div class="msg">Escanea un código o escribe lo que buscas.</div></div>
 <button class="lnk" id="out">Cambiar PIN</button></div>
+<div id="lock" style="display:none"><div class="msg err" id="lockmsg" style="font-size:18px"></div><div class="row"><button id="lockbtn" style="flex:1">Reintentar</button></div></div>
 <div id="cam"><video id="v" playsinline muted></video><div class="frame"></div><div class="bar"><span id="cs">Apunta al código de barras</span><button class="alt" id="cx">Cerrar</button></div></div>
 </div>
 <script>
@@ -50,7 +51,7 @@ button.alt{background:#fff;color:var(--pk);border:2px solid var(--pk)}
 var BASE='https://n8n-n8n.epblpi.easypanel.host/webhook/catalogo-lupita';
 var $=function(i){return document.getElementById(i)};
 var pin='';try{pin=localStorage.getItem('pl_pin')||''}catch(e){}
-var rows=[],meta=null,stream=null,scanning=false,zx=null,lastCode='',lastT=0,dl=false;
+var rows=[],meta=null,stream=null,scanning=false,zx=null,lastCode='',lastT=0,dl=false,srvHor=0;
 // ---------- IndexedDB ----------
 function idb(){return new Promise(function(ok,ko){var r=indexedDB.open('pl-db',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){ok(r.result)};r.onerror=function(){ko(r.error)}})}
 function idbGet(k){return idb().then(function(db){return new Promise(function(ok,ko){var q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){ok(q.result)};q.onerror=function(){ko(q.error)}})})}
@@ -84,15 +85,18 @@ sc.sort(function(a,b){return b.s-a.s});return sc}
 // ---------- pantalla ----------
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function money(n){var v=Number(n);return '$'+(v%1===0?v.toFixed(0):v.toFixed(2))}
-function show(){$('login').style.display=pin?'none':'block';$('main').style.display=pin?'block':'none'}
+function hourOK(){var h=parseInt(new Intl.DateTimeFormat('en-US',{timeZone:'America/Mexico_City',hour:'numeric',hour12:false}).format(new Date()),10)%24;return h>=7&&h<22}
+var HORARIO='Fuera de horario. La consulta funciona de 7:00 a 22:00.';
+function lockReason(){if(!hourOK()||(srvHor&&Date.now()-srvHor<10*60*1000))return HORARIO;if(meta&&Date.now()-(meta.validado||0)>2*864e5)return 'Pasaron más de 2 días sin validar tu acceso. Conéctate a internet y toca Reintentar.';return ''}
+function show(){var lr=pin?lockReason():'';$('login').style.display=pin?'none':'block';$('lock').style.display=pin&&lr?'block':'none';$('main').style.display=pin&&!lr?'block':'none';$('lockmsg').textContent=lr}
 var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 function status(msg){
 var el=$('st');
-if(!meta){el.className='st old';el.textContent=msg||'Sin precios descargados. Conéctate a internet.';return}
+if(!meta||!meta.generado){el.className='st old';el.textContent=msg||'Sin precios descargados. Conéctate a internet.';return}
 var d=new Date(meta.generado),hrs=(Date.now()-d.getTime())/36e5;
 var f=d.getDate()+' '+MES[d.getMonth()]+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
 var ago=hrs<1?'hace menos de 1 h':hrs<24?'hace '+Math.floor(hrs)+' h':'hace '+Math.floor(hrs/24)+' d';
-var t='Precios al '+f+' ('+ago+') · '+rows.length+' productos';
+var t=(meta.nombre?meta.nombre+' · ':'')+'Precios al '+f+' ('+ago+') · '+rows.length+' productos';
 if(msg)t+=' · '+msg;
 if(hrs>=24){el.className='st old';el.textContent='⚠ '+t+'. Datos de más de 1 día: conéctate para actualizar.'}
 else{el.className='st'+(navigator.onLine?'':' off');el.textContent=t+(navigator.onLine?'':' · sin internet')}}
@@ -111,18 +115,25 @@ $('res').innerHTML=h}
 function search(q){q=String(q||'').trim();if(!q)return;
 if(!rows.length){$('res').innerHTML='<div class="msg err">Aún no hay precios descargados. Conéctate a internet y toca 🔄.</div>';return}
 render(find(q),q)}
-// ---------- descarga ----------
+// ---------- descarga y validación ----------
+function wipe(){rows=[];meta=null;idbSet('cat',null).catch(function(){});idbSet('meta',null).catch(function(){});pin='';try{localStorage.removeItem('pl_pin')}catch(e){}}
 function update(force){
 if(dl||!pin||!navigator.onLine){if(force&&!navigator.onLine)status('sin internet, no se pudo actualizar');return Promise.resolve()}
-dl=true;status('actualizando…');
-return fetch(BASE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:pin})})
-.then(function(r){if(r.status===500||r.status===401||r.status===403)throw new Error('pin');if(!r.ok)throw new Error('http');return r.json()})
-.then(function(d){if(!d||!d.ok||!d.p||!d.p.length)throw new Error('pin');
-meta={generado:d.generado,bajado:Date.now()};build(d.p);status();return idbSet('cat',{meta:meta,p:d.p}).catch(function(){})})
-.catch(function(e){if(e.message==='pin'&&!rows.length){pin='';try{localStorage.removeItem('pl_pin')}catch(x){}show();$('lerr').textContent='PIN incorrecto o sin conexión. Inténtalo de nuevo.'}else status('no se pudo actualizar')})
+var full=force||!rows.length||!meta||Date.now()-(meta.bajado||0)>20*60*1000;
+dl=true;if(full)status('actualizando…');
+return fetch(BASE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:pin,solo:!full})})
+.then(function(r){if(!r.ok)throw new Error('http');return r.json()})
+.then(function(d){
+if(d&&d.ok===false){if(d.motivo==='horario'){srvHor=Date.now();show();return}wipe();show();$('lerr').textContent='PIN incorrecto o desactivado. Pide tu PIN al encargado.';return}
+if(!d||!d.ok)throw new Error('http');
+srvHor=0;var now=Date.now();
+if(d.solo){meta=meta||{generado:d.generado,bajado:0};meta.validado=now;meta.nombre=d.nombre;idbSet('meta',meta).catch(function(){})}
+else{if(!d.p||!d.p.length)throw new Error('http');meta={generado:d.generado,bajado:now,validado:now,nombre:d.nombre};build(d.p);idbSet('cat',{p:d.p}).catch(function(){});idbSet('meta',meta).catch(function(){})}
+show();status()})
+.catch(function(){status('no se pudo actualizar')})
 .then(function(){dl=false})}
-function load(){return idbGet('cat').then(function(c){if(c&&c.p){meta=c.meta;build(c.p)}}).catch(function(){}).then(function(){status();
-if(navigator.onLine&&(!meta||Date.now()-(meta.bajado||0)>20*60*1000))update();})}
+function load(){return Promise.all([idbGet('cat'),idbGet('meta')]).then(function(a){var c=a[0],m=a[1];
+if(c&&c.p){build(c.p);meta=m||(c.meta?{generado:c.meta.generado,bajado:c.meta.bajado,validado:0}:{generado:'',bajado:0,validado:0})}}).catch(function(){}).then(function(){show();status();update()})}
 // ---------- cámara ----------
 function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=1000;o.connect(a.destination);o.start();setTimeout(function(){o.stop();a.close()},120)}catch(e){}}
 function onCode(c){var n=Date.now();if(c===lastCode&&n-lastT<3000)return;lastCode=c;lastT=n;beep();if(navigator.vibrate)navigator.vibrate(60);stopCam();$('q').value=c;search(c)}
@@ -146,7 +157,7 @@ $('q').onkeydown=function(e){if(e.key==='Enter')search($('q').value)};
 $('scan').onclick=startCam;$('cx').onclick=stopCam;$('upd').onclick=function(){update(true)};
 $('out').onclick=function(){pin='';try{localStorage.removeItem('pl_pin')}catch(e){}show()};
 window.addEventListener('online',function(){update()});window.addEventListener('offline',function(){status()});
-document.addEventListener('visibilitychange',function(){if(!document.hidden){status();update()}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){show();status();update()}});$('lockbtn').onclick=function(){update(true)};setInterval(show,60000);
 window.plTest={find:find,rows:function(){return rows}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 show();load();
