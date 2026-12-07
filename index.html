@@ -34,8 +34,8 @@ button.alt{background:#fff;color:var(--pk);border:2px solid var(--pk)}
 </style></head><body><div id="app">
 <h1>Consulta de precios · Dulcería Lupita</h1>
 <div id="login" style="display:none">
-<div class="msg">Escribe el PIN de la tienda<br><small>(la primera vez necesitas internet para descargar los precios)</small></div>
-<div class="row"><input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="PIN"><button id="go">Entrar</button></div>
+<div class="msg">Escribe tu PIN personal de 6 dígitos<br><small>(la primera vez necesitas internet para descargar los precios)</small></div>
+<div class="row"><input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="PIN de 6 dígitos"><button id="go">Entrar</button></div>
 <div class="msg err" id="lerr"></div></div>
 <div id="main" style="display:none">
 <div class="st" id="st"></div>
@@ -124,7 +124,7 @@ dl=true;if(full)status('actualizando…');
 return fetch(BASE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:pin,solo:!full})})
 .then(function(r){if(!r.ok)throw new Error('http');return r.json()})
 .then(function(d){
-if(d&&d.ok===false){if(d.motivo==='horario'){srvHor=Date.now();show();return}wipe();show();$('lerr').textContent='PIN incorrecto o desactivado. Pide tu PIN al encargado.';return}
+if(d&&d.ok===false){if(d.motivo==='horario'){srvHor=Date.now();show();return}wipe();show();$('lerr').textContent='PIN incorrecto o desactivado. Escribe solo los 6 dígitos de tu PIN, o pídelo al encargado.';return}
 if(!d||!d.ok)throw new Error('http');
 srvHor=0;var now=Date.now();
 if(d.solo){meta=meta||{generado:d.generado,bajado:0};meta.validado=now;meta.nombre=d.nombre;idbSet('meta',meta).catch(function(){})}
