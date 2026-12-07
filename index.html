@@ -21,11 +21,11 @@ button.alt{background:#fff;color:var(--pk);border:2px solid var(--pk)}
 .st.old{background:#fff3e0;color:#b34700;font-weight:700}.st.off{background:#eee;color:#555}
 .card{background:#fff;border:1px solid #eee;border-radius:14px;padding:12px;margin:12px 0;box-shadow:0 1px 4px rgba(0,0,0,.08);display:flex;gap:10px}
 .card img{width:72px;height:72px;object-fit:cover;border-radius:10px;flex:none;background:#f3f3f3}
-.bd{flex:1;min-width:0}.nm{font-weight:700;font-size:16px;line-height:1.2}.sub{color:var(--mu);font-size:13px;margin-top:2px}
-.pr{font-size:40px;font-weight:800;line-height:1.1;margin:6px 0}
-.may{background:var(--gr);color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;display:flex;justify-content:space-between;gap:8px;font-size:15px}
-.bad{display:inline-block;background:var(--or);color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;margin-top:4px}
-.cd{font-size:12px;color:var(--mu);margin-top:6px;word-break:break-all}
+.bd{flex:1;min-width:0}.nm{font-weight:800;font-size:21px;line-height:1.2}.sub{color:#444;font-size:17px;margin-top:3px}.box{font-size:19px;font-weight:700;color:#333;margin-top:4px}
+.pr{font-size:46px;font-weight:800;line-height:1.1;margin:6px 0}
+.may{background:var(--gr);color:#fff;border-radius:8px;padding:8px 10px;font-weight:700;display:flex;justify-content:space-between;gap:8px;font-size:19px}
+.bad{display:inline-block;background:var(--or);color:#fff;border-radius:6px;padding:3px 9px;font-size:15px;font-weight:700;margin-top:4px}
+.cd{font-size:15px;color:var(--mu);margin-top:6px;word-break:break-all}
 #cam{position:fixed;inset:0;background:#000;z-index:99;display:none;flex-direction:column}
 #cam video{flex:1;width:100%;object-fit:cover;min-height:0}
 #cam .bar{padding:12px;display:flex;gap:8px;align-items:center;background:#111;color:#fff}#cam .bar span{flex:1;font-size:14px}
@@ -103,9 +103,9 @@ var h='';r.forEach(function(x){var o=x.o,may=o.pm>0&&o.qm>0&&o.pm<o.pu;
 var img=o.img&&navigator.onLine?'<img src="'+esc(o.img)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'';
 var pr=o.pu>0?'<div class="pr">'+money(o.pu)+'</div>':'<div class="pr" style="font-size:22px;color:#b3261e">Sin precio · pregunta al encargado</div>';
 var mh=may?'<div class="may"><span>Mayoreo desde '+esc(o.qm)+' pzas</span><span>'+money(o.pm)+'</span></div>':'';
-var sub=[o.pres,o.uv?'precio por '+o.uv:'',o.cc?'contiene '+o.cc:''].filter(Boolean).join(' · ');
+var sub=[o.pres,o.uv?'precio por '+o.uv:''].filter(Boolean).join(' · ');var bx=o.cc?'<div class="box">'+(/^bulto/i.test(o.uv)?'Bulto':'Caja')+' con '+esc(String(o.cc).replace(/\bpzs\b/i,'pzas'))+'</div>':'';
 var bad=o.vig?'':'<div class="bad">NO VIGENTE</div>';
-h+='<div class="card">'+img+'<div class="bd"><div class="nm">'+esc(o.nombre||o.desc)+'</div>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+bad+pr+mh+'<div class="cd">Clave: '+esc(o.clave)+(o.alt?' · Código: '+esc(o.alt):'')+'</div></div></div>'});
+h+='<div class="card">'+img+'<div class="bd"><div class="nm">'+esc(o.nombre||o.desc)+'</div>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+bx+bad+pr+mh+'<div class="cd">Clave: '+esc(o.clave)+(o.alt?' · Código: '+esc(o.alt):'')+'</div></div></div>'});
 if(sc.length>r.length)h+='<div class="msg">Mostrando '+r.length+' de '+sc.length+'. Escribe más palabras para afinar.</div>';
 $('res').innerHTML=h}
 function search(q){q=String(q||'').trim();if(!q)return;
