@@ -42,7 +42,7 @@ button.alt{background:#fff;color:var(--pk);border:2px solid var(--pk)}
 <div class="row"><input type="text" id="q" placeholder="Código de barras, clave o nombre" autocomplete="off" autocapitalize="off"><button id="s">Buscar</button></div>
 <div class="row" style="margin-top:8px"><button class="alt" id="scan" style="flex:1">📷 Escanear código de barras</button><button class="alt" id="upd" title="Actualizar precios">🔄</button></div>
 <div id="res"><div class="msg">Escanea un código o escribe lo que buscas.</div></div>
-<button class="lnk" id="out">Cambiar PIN</button><div class="msg" style="font-size:12px;margin-top:0">Versión 10</div></div>
+<button class="lnk" id="out">Cambiar PIN</button><div class="msg" style="font-size:12px;margin-top:0">Versión 11</div></div>
 <div id="lock" style="display:none"><div class="msg err" id="lockmsg" style="font-size:18px"></div><div class="row"><button id="lockbtn" style="flex:1">Reintentar</button></div></div>
 <div id="cam"><video id="v" playsinline muted></video><div class="frame"></div><div class="bar"><span id="cs">Apunta al código de barras</span><button class="alt" id="cx">Cerrar</button></div></div>
 </div>
@@ -64,6 +64,7 @@ function sing(w){if(w.length>4&&w.slice(-2)==='es'&&/[^aeiou]es$/.test(w))return
 function build(p){rows=p.map(function(a){var o={clave:a[0],alt:a[1],nombre:a[2],desc:a[3],pres:a[4],cat:a[5],pu:a[6],pm:a[7],qm:a[8],uv:a[9],cc:a[10],estado:a[11],img:a[12]};
 var cl=String(o.clave).split(/[\s,;]+/).filter(Boolean);o.codes=[o.clave].concat(cl).concat(String(o.alt).split(/[\s,;]+/)).filter(Boolean).map(codeNorm);
 o.raw=[o.clave].concat(cl).concat(String(o.alt).split(/[\s,;]+/)).filter(Boolean).map(function(x){return String(x).replace(/\D/g,'')});
+var dt=(String(o.desc+' '+o.nombre).match(/[A-Za-z0-9\-]{5,}/g)||[]).filter(function(x){return /\d/.test(x)});o.dc=dt.map(codeNorm);o.dcr=dt.map(function(x){return x.replace(/\D/g,'')});
 o.vig=String(o.estado).toLowerCase()!=='no vigente';
 o.ht=(sa(o.desc+' '+o.nombre+' '+o.pres+' '+o.alt).match(/[a-z0-9]+/g)||[]).map(sing);return o})}
 function find(q){
@@ -71,7 +72,7 @@ var toks=(sa(q).match(/[a-z0-9]+/g)||[]).filter(function(w){return !STOP[w]}).ma
 var qc=codeNorm(q);var qd=String(q).replace(/\D/g,'');
 var looks=/^[A-Za-z0-9\-\.\/ ]+$/.test(q)&&/[0-9]/.test(q)&&q.replace(/\s/g,'').length>=4&&toks.length<=2;
 var sc=[];
-if(looks||/^[0-9]+$/.test(q.trim())){rows.forEach(function(o){var s=0;if(qc&&o.codes.indexOf(qc)>=0)s=1000;else if(qd.length>=5&&qd.length<=8&&/^[0-9]+$/.test(q.trim())&&o.raw.some(function(c){return c.length>qd.length&&c.slice(-qd.length)===qd}))s=500;if(s)sc.push({o:o,s:s})})}
+if(looks||/^[0-9]+$/.test(q.trim())){rows.forEach(function(o){var s=0;if(qc&&o.codes.indexOf(qc)>=0)s=1000;else if(qd.length>=5&&qd.length<=8&&/^[0-9]+$/.test(q.trim())&&o.raw.some(function(c){return c.length>qd.length&&c.slice(-qd.length)===qd}))s=500;else if(qc&&o.dc.indexOf(qc)>=0)s=900;else if(qd.length>=5&&qd.length<=8&&/^[0-9]+$/.test(q.trim())&&o.dcr.some(function(c){return c.length>qd.length&&c.slice(-qd.length)===qd}))s=400;if(s)sc.push({o:o,s:s})})}
 if(!sc.length&&toks.length&&!(/^[0-9]+$/.test(q.trim())&&qc.length>=4)){rows.forEach(function(o){var pts=0,ok=true;
 for(var k=0;k<toks.length;k++){var t=toks[k],best=0;
 for(var m=0;m<o.ht.length;m++){var n=o.ht[m],v=0;
