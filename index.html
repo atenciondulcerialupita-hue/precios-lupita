@@ -70,9 +70,15 @@ var qc=codeNorm(q);
 var looks=/^[A-Za-z0-9\-\.\/ ]+$/.test(q)&&/[0-9]/.test(q)&&q.replace(/\s/g,'').length>=4&&toks.length<=2;
 var sc=[];
 if(looks||/^[0-9]+$/.test(q.trim())){rows.forEach(function(o){var s=0;if(qc&&o.codes.indexOf(qc)>=0)s=1000;else if(qc.length===6&&o.codes.some(function(c){return /^[0-9]+$/.test(c)&&c.length>6&&c.slice(-6)===qc}))s=500;if(s)sc.push({o:o,s:s})})}
-if(!sc.length&&toks.length&&!(/^[0-9]+$/.test(q.trim())&&qc.length>=4)){rows.forEach(function(o){if(!o.vig)return;var nm=0;
-toks.forEach(function(t){if(o.ht.some(function(n){return n===t||(t.length>3&&n.indexOf(t)===0)||(/^[a-z]+$/.test(t)&&n.length>=3&&t.length>n.length&&t.indexOf(n)===0)}))nm++});
-if(nm<toks.length)return;sc.push({o:o,s:nm*10-Math.min(o.desc.length,80)/100})})}
+if(!sc.length&&toks.length&&!(/^[0-9]+$/.test(q.trim())&&qc.length>=4)){rows.forEach(function(o){if(!o.vig)return;var pts=0,ok=true;
+for(var k=0;k<toks.length;k++){var t=toks[k],best=0;
+for(var m=0;m<o.ht.length;m++){var n=o.ht[m],v=0;
+if(n===t)v=3;else if(t.length>=2&&n.indexOf(t)===0)v=2;else if(/^[a-z]+$/.test(t)&&n.length>=3&&t.length>n.length&&t.indexOf(n)===0)v=1;
+if(v>best){best=v;if(v===3)break}}
+if(!best){ok=false;break}pts+=best}
+if(!ok)return;
+var nn=sa(o.nombre||o.desc);if(nn.indexOf(sa(q.trim()))===0)pts+=5;
+sc.push({o:o,s:pts*10-Math.min(o.desc.length,80)/100})})}
 sc.sort(function(a,b){return b.s-a.s});return sc}
 // ---------- pantalla ----------
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -90,7 +96,7 @@ if(msg)t+=' · '+msg;
 if(hrs>=24){el.className='st old';el.textContent='⚠ '+t+'. Datos de más de 1 día: conéctate para actualizar.'}
 else{el.className='st'+(navigator.onLine?'':' off');el.textContent=t+(navigator.onLine?'':' · sin internet')}}
 function render(sc,q){
-var r=sc.slice(0,8);
+var r=sc.slice(0,20);
 if(!r.length){$('res').innerHTML='<div class="msg">No encontré "'+esc(q)+'". Revisa el código o prueba con el nombre.</div>';return}
 var h='';r.forEach(function(x){var o=x.o,may=o.pm>0&&o.qm>0&&o.pm<o.pu;
 var img=o.img&&navigator.onLine?'<img src="'+esc(o.img)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'';
