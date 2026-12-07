@@ -42,7 +42,7 @@ button.alt{background:#fff;color:var(--pk);border:2px solid var(--pk)}
 <div class="row"><input type="text" id="q" placeholder="Código de barras, clave o nombre" autocomplete="off" autocapitalize="off"><button id="s">Buscar</button></div>
 <div class="row" style="margin-top:8px"><button class="alt" id="scan" style="flex:1">📷 Escanear código de barras</button><button class="alt" id="upd" title="Actualizar precios">🔄</button></div>
 <div id="res"><div class="msg">Escanea un código o escribe lo que buscas.</div></div>
-<button class="lnk" id="out">Cambiar PIN</button></div>
+<button class="lnk" id="out">Cambiar PIN</button><div class="msg" style="font-size:12px;margin-top:0">Versión 10</div></div>
 <div id="lock" style="display:none"><div class="msg err" id="lockmsg" style="font-size:18px"></div><div class="row"><button id="lockbtn" style="flex:1">Reintentar</button></div></div>
 <div id="cam"><video id="v" playsinline muted></video><div class="frame"></div><div class="bar"><span id="cs">Apunta al código de barras</span><button class="alt" id="cx">Cerrar</button></div></div>
 </div>
@@ -100,8 +100,9 @@ var t=(meta.nombre?meta.nombre+' · ':'')+'Precios al '+f+' ('+ago+') · '+rows.
 if(msg)t+=' · '+msg;
 if(hrs>=24){el.className='st old';el.textContent='⚠ '+t+'. Datos de más de 1 día: conéctate para actualizar.'}
 else{el.className='st'+(navigator.onLine?'':' off');el.textContent=t+(navigator.onLine?'':' · sin internet')}}
-function render(sc,q){
-var r=sc.slice(0,20);
+var cur={sc:null,q:'',n:20};
+function render(sc,q,n){
+cur={sc:sc,q:q,n:n||20};var r=sc.slice(0,cur.n);
 if(!r.length){$('res').innerHTML='<div class="msg">No encontré "'+esc(q)+'". Revisa el código o prueba con el nombre.</div>';return}
 var h='';r.forEach(function(x){var o=x.o,may=o.pm>0&&o.qm>0&&o.pm<o.pu;
 var img=o.img&&navigator.onLine?'<img src="'+esc(o.img)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'';
@@ -110,8 +111,8 @@ var mh=may?'<div class="may"><span>Mayoreo desde '+esc(o.qm)+' pzas</span><span>
 var sub=[o.pres,o.uv?'precio por '+o.uv:''].filter(Boolean).join(' · ');var bx=o.cc?'<div class="box">'+(/^bulto/i.test(o.uv)?'Bulto':'Caja')+' con '+esc(String(o.cc).replace(/\bpzs\b/i,'pzas'))+'</div>':'';
 var bad=o.vig?'':'<div class="bad">NO VIGENTE · REVISAR</div>';
 h+='<div class="card">'+img+'<div class="bd"><div class="nm">'+esc(o.nombre||o.desc)+'</div>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+bx+bad+pr+mh+'<div class="cd">Clave: '+esc(o.clave)+(o.alt?' · Código: '+esc(o.alt):'')+'</div></div></div>'});
-if(sc.length>r.length)h+='<div class="msg">Mostrando '+r.length+' de '+sc.length+'. Escribe más palabras para afinar.</div>';
-$('res').innerHTML=h}
+if(sc.length>r.length)h+='<div class="msg">Mostrando '+r.length+' de '+sc.length+'.</div><button class="alt" id="more" style="width:100%;margin-bottom:8px">Mostrar más ('+Math.min(20,sc.length-r.length)+')</button>';
+$('res').innerHTML=h;var mb=$('more');if(mb)mb.onclick=function(){render(cur.sc,cur.q,cur.n+20)}}
 function search(q){q=String(q||'').trim();if(!q)return;
 if(!rows.length){$('res').innerHTML='<div class="msg err">Aún no hay precios descargados. Conéctate a internet y toca 🔄.</div>';return}
 render(find(q),q)}
@@ -159,7 +160,7 @@ $('out').onclick=function(){pin='';try{localStorage.removeItem('pl_pin')}catch(e
 window.addEventListener('online',function(){update()});window.addEventListener('offline',function(){status()});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){show();status();update()}});$('lockbtn').onclick=function(){update(true)};setInterval(show,60000);
 window.plTest={find:find,rows:function(){return rows}};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator){var had=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!rl&&!scanning){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js').catch(function(){})}
 show();load();
 })();
 </script></body></html>
