@@ -62,8 +62,8 @@ var codeNorm=function(s){var c=String(s==null?'':s).toUpperCase().replace(/[^A-Z
 var STOP={};('de del la el los las un una unos unas para por con sin y o a en al lo que quiero necesito dame dime tienes tiene hay cuanto cuesta cuestan precio precios vende venden me mi mis busco ocupo favor es son').split(' ').forEach(function(w){STOP[w]=1});
 function sing(w){if(w.length>4&&w.slice(-2)==='es'&&/[^aeiou]es$/.test(w))return w.slice(0,-2);if(w.length>3&&w.slice(-1)==='s')return w.slice(0,-1);return w}
 function build(p){rows=p.map(function(a){var o={clave:a[0],alt:a[1],nombre:a[2],desc:a[3],pres:a[4],cat:a[5],pu:a[6],pm:a[7],qm:a[8],uv:a[9],cc:a[10],estado:a[11],img:a[12]};
-o.codes=[o.clave].concat(String(o.alt).split(/[\s,;]+/)).filter(Boolean).map(codeNorm);
-o.raw=[o.clave].concat(String(o.alt).split(/[\s,;]+/)).filter(Boolean).map(function(x){return String(x).replace(/\D/g,'')});
+var cl=String(o.clave).split(/[\s,;]+/).filter(Boolean);o.codes=[o.clave].concat(cl).concat(String(o.alt).split(/[\s,;]+/)).filter(Boolean).map(codeNorm);
+o.raw=[o.clave].concat(cl).concat(String(o.alt).split(/[\s,;]+/)).filter(Boolean).map(function(x){return String(x).replace(/\D/g,'')});
 o.vig=String(o.estado).toLowerCase()!=='no vigente';
 o.ht=(sa(o.desc+' '+o.nombre+' '+o.pres+' '+o.alt).match(/[a-z0-9]+/g)||[]).map(sing);return o})}
 function find(q){
