@@ -53,7 +53,7 @@ button.alt{background:#fff;color:var(--pk);border:2px solid var(--pk)}
 <div class="row" style="margin-top:8px"><button class="alt" id="scan" style="flex:1">📷 Escanear código de barras</button><button class="alt" id="upd" title="Actualizar precios">🔄</button></div>
 <div id="res"><div class="msg">Escanea un código o escribe lo que buscas.</div></div></div>
 <div id="vc" style="display:none"></div><div id="va" style="display:none"></div><div id="vb" style="display:none"></div><div id="vl" style="display:none"></div>
-<div id="comp" style="display:none;background:#fdecea;border:2px solid #d93025;color:#8a1c14;border-radius:10px;padding:10px;margin:8px 0;font-size:15px"><b>⚠ Este PIN ya lo usa otra persona.</b><br>Pide a tu jefe un PIN nuevo solo para ti. Cuando te lo dé, toca «Cambiar PIN» y entra con el nuevo.</div><button class="lnk" id="out">Cambiar PIN</button><div class="msg" style="font-size:12px;margin-top:0">Versión 18</div></div>
+<div id="comp" style="display:none;background:#fdecea;border:2px solid #d93025;color:#8a1c14;border-radius:10px;padding:10px;margin:8px 0;font-size:15px"><b>⚠ Este PIN ya lo usa otra persona.</b><br>Pide a tu jefe un PIN nuevo solo para ti. Cuando te lo dé, toca «Cambiar PIN» y entra con el nuevo.</div><button class="lnk" id="out">Cambiar PIN</button><div class="msg" style="font-size:12px;margin-top:0">Versión 19</div></div>
 <div id="perfil" style="display:none"><div class="msg" style="font-size:17px;color:#333"><b>Antes de continuar</b><br>Escribe tu nombre completo y elige tu sucursal.<br><small>Se guardan solo para saber cuántas veces se usa la app.</small></div>
 <input type="text" id="pn" placeholder="Nombre completo" autocomplete="name" style="width:100%;margin-bottom:8px">
 <select id="ps" style="width:100%;font-size:18px;padding:12px;border:2px solid #ddd;border-radius:10px;background:#fff;margin-bottom:8px"></select>
@@ -106,7 +106,7 @@ function horario(){try{var h=JSON.parse(localStorage.getItem('pl_hor')||'null');
 function hourOK(){var f=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).replace(/\s/g,' ');var h=parseInt(f.slice(11,13),10)%24,hr=horario();return (h>=hr.ini&&h<hr.fin)||!!(hr.extra&&f<=hr.extra)}
 function HORARIO(){var hr=horario();return 'Fuera de horario. La consulta funciona de '+hr.ini+':00 a '+hr.fin+':00.'}
 function lockReason(){if(!hourOK()||(srvHor&&Date.now()-srvHor<10*60*1000))return HORARIO();if(meta&&Date.now()-(meta.validado||0)>2*864e5)return 'Pasaron más de 2 días sin validar tu acceso. Conéctate a internet y toca Reintentar.';return ''}
-var APPV='18';
+var APPV='19';
 function getPerfil(){try{return JSON.parse(localStorage.getItem('pl_perfil')||'null')}catch(e){return null}}
 function needPerfil(){var p=getPerfil();return !p||!p.nombre||!p.sucursal||p.v!==APPV}
 function sucList(){try{return JSON.parse(localStorage.getItem('pl_suc')||'[]')}catch(e){return[]}}
@@ -313,9 +313,9 @@ if(vista==='l')renderL()}).catch(function(){flushingE=false})}
 function copiarTxt(t){try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t)}catch(e){}return new Promise(function(ok,no){try{var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var r=document.execCommand('copy');document.body.removeChild(a);r?ok():no()}catch(e){no(e)}})}
 function renderL(){var h=msgHTML();
 var es=(rolNow()==='encargado'&&est&&est.etqSuc)||[];
-if(es.length){h+='<div class="msg" style="margin:6px 0;background:#eef6ff;border:2px solid #1a73e8"><b>🏷 Solicitudes de tu sucursal</b> · '+es.length+' productos<br><small>Copia las claves y pégalas en el CATALOGO ACTUALIZADO PARA ETIQUETAS.</small></div>';
+if(es.length){h+='<div class="msg" style="margin:6px 0;background:#eef6ff;border:2px solid #1a73e8"><b>🏷 Solicitudes de '+(est.admin?'todas las sucursales':'tu sucursal')+'</b> · '+es.length+' productos<br><small>Copia las claves y pégalas en el CATALOGO ACTUALIZADO PARA ETIQUETAS.</small></div>';
 h+='<button id="cpe" style="width:100%;margin-bottom:6px">📋 Copiar las '+es.length+' claves</button><button class="alt" id="hce" style="width:100%;margin-bottom:8px">✔ Ya las hice (quitar de la lista)</button>';
-es.forEach(function(x){h+='<div class="ir"><div class="t">'+esc(x.nombre)+'</div><div class="s">'+esc(x.clave)+' · '+esc(x.quienes.map(function(q){return q.split(' · ').pop()}).join(', '))+(x.veces>1?' · pedida '+x.veces+' veces':'')+' · '+esc(x.fecha.slice(5,16))+'</div></div>'});
+es.forEach(function(x){h+='<div class="ir"><div class="t">'+esc(x.nombre)+'</div><div class="s">'+esc(x.clave)+' · '+esc(x.quienes.map(function(q){return q.split(' · ').pop()}).join(', '))+(est.admin&&x.sucs&&x.sucs.length?' · '+esc(x.sucs.join('/')):'')+(x.veces>1?' · pedida '+x.veces+' veces':'')+' · '+esc(x.fecha.slice(5,16))+'</div></div>'});
 h+='<hr style="margin:16px 0;border:0;border-top:1px solid #ddd">'}
 if(colaE.length)h+='<div class="st old">'+colaE.length+' solicitud(es) esperando internet para enviarse</div>';
 if(!etqs.length)h+='<div class="msg">No has elegido productos.<br>Busca un producto en <b>Precios</b> y toca <b>🏷 Etiqueta</b>.</div>';
