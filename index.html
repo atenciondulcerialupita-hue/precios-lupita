@@ -53,7 +53,7 @@ button.alt{background:#fff;color:var(--pk);border:2px solid var(--pk)}
 <div class="row" style="margin-top:8px"><button class="alt" id="scan" style="flex:1">📷 Escanear código de barras</button><button class="alt" id="upd" title="Actualizar precios">🔄</button></div>
 <div id="res"><div class="msg">Escanea un código o escribe lo que buscas.</div></div></div>
 <div id="vc" style="display:none"></div><div id="va" style="display:none"></div><div id="vb" style="display:none"></div><div id="vl" style="display:none"></div>
-<div id="comp" style="display:none;background:#fdecea;border:2px solid #d93025;color:#8a1c14;border-radius:10px;padding:10px;margin:8px 0;font-size:15px"><b>⚠ Este PIN ya lo usa otra persona.</b><br>Pide a tu jefe un PIN nuevo solo para ti. Cuando te lo dé, toca «Cambiar PIN» y entra con el nuevo.</div><button class="lnk" id="out">Cambiar PIN</button><div class="msg" style="font-size:12px;margin-top:0">Versión 19</div></div>
+<div id="comp" style="display:none;background:#fdecea;border:2px solid #d93025;color:#8a1c14;border-radius:10px;padding:10px;margin:8px 0;font-size:15px"><b>⚠ Este PIN ya lo usa otra persona.</b><br>Pide a tu jefe un PIN nuevo solo para ti. Cuando te lo dé, toca «Cambiar PIN» y entra con el nuevo.</div><button class="lnk" id="out">Cambiar PIN</button><div class="msg" style="font-size:12px;margin-top:0">Versión 20</div></div>
 <div id="perfil" style="display:none"><div class="msg" style="font-size:17px;color:#333"><b>Antes de continuar</b><br>Escribe tu nombre completo y elige tu sucursal.<br><small>Se guardan solo para saber cuántas veces se usa la app.</small></div>
 <input type="text" id="pn" placeholder="Nombre completo" autocomplete="name" style="width:100%;margin-bottom:8px">
 <select id="ps" style="width:100%;font-size:18px;padding:12px;border:2px solid #ddd;border-radius:10px;background:#fff;margin-bottom:8px"></select>
@@ -106,7 +106,7 @@ function horario(){try{var h=JSON.parse(localStorage.getItem('pl_hor')||'null');
 function hourOK(){var f=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).replace(/\s/g,' ');var h=parseInt(f.slice(11,13),10)%24,hr=horario();return (h>=hr.ini&&h<hr.fin)||!!(hr.extra&&f<=hr.extra)}
 function HORARIO(){var hr=horario();return 'Fuera de horario. La consulta funciona de '+hr.ini+':00 a '+hr.fin+':00.'}
 function lockReason(){if(!hourOK()||(srvHor&&Date.now()-srvHor<10*60*1000))return HORARIO();if(meta&&Date.now()-(meta.validado||0)>2*864e5)return 'Pasaron más de 2 días sin validar tu acceso. Conéctate a internet y toca Reintentar.';return ''}
-var APPV='19';
+var APPV='20';
 function getPerfil(){try{return JSON.parse(localStorage.getItem('pl_perfil')||'null')}catch(e){return null}}
 function needPerfil(){var p=getPerfil();return !p||!p.nombre||!p.sucursal||p.v!==APPV}
 function sucList(){try{return JSON.parse(localStorage.getItem('pl_suc')||'[]')}catch(e){return[]}}
@@ -177,11 +177,11 @@ function startCam(){
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('Este navegador no permite usar la cámara. Escribe el código.');return}
 $('cam').style.display='flex';$('cs').textContent='Apunta al código de barras';scanning=true;
 navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false}).then(function(s){
-stream=s;var v=$('v');v.srcObject=s;v.setAttribute('playsinline','true');return v.play()}).then(function(){
+stream=s;var v=$('v');v.srcObject=s;v.setAttribute('playsinline','true');v.muted=true;return v.play()}).then(function(){
 if('BarcodeDetector' in window){var bd=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf']});
 (function loop(){if(!scanning)return;bd.detect($('v')).then(function(b){if(b&&b.length)onCode(b[0].rawValue);else setTimeout(loop,120)}).catch(function(){setTimeout(loop,200)})})()}
-else{loadZX(function(){if(!scanning)return;try{var h=new Map();h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E,ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.CODE_39,ZXing.BarcodeFormat.ITF]);h.set(ZXing.DecodeHintType.TRY_HARDER,true);zx=new ZXing.BrowserMultiFormatReader(h,150);
-(function loop(){if(!scanning)return;zx.decodeOnceFromVideoElement($('v')).then(function(r){onCode(r.getText())}).catch(function(){setTimeout(loop,100)})})()}catch(e){$('cs').textContent='Escáner no disponible. Escribe el código.'}})}
+else{loadZX(function(){if(!scanning)return;try{var h=new Map();h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E,ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.CODE_39,ZXing.BarcodeFormat.ITF]);h.set(ZXing.DecodeHintType.TRY_HARDER,true);var mr=new ZXing.MultiFormatReader();mr.setHints(h);var cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+(function loop(){if(!scanning)return;var vv=$('v');if(vv.videoWidth){var w=Math.min(1280,vv.videoWidth),hh=Math.round(w*vv.videoHeight/vv.videoWidth);cv.width=w;cv.height=hh;cx.drawImage(vv,0,0,w,hh);try{var r=mr.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(cv))));if(r){onCode(r.getText());return}}catch(e){}}setTimeout(loop,150)})()}catch(e){$('cs').textContent='Escáner no disponible. Escribe el código.'}})}
 }).catch(function(){stopCam();alert('No se pudo abrir la cámara. Permite el acceso a la cámara en el navegador o escribe el código.')})}
 // ---------- pedidos ----------
 var PBASE='https://n8n-n8n.epblpi.easypanel.host/webhook/pedidos-lupita';
