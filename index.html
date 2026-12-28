@@ -57,8 +57,8 @@ button.alt{background:#fff;color:var(--pk);border:2px solid var(--pk)}
 <div id="vp"><div class="row"><input type="text" id="q" placeholder="Código de barras, clave o nombre" autocomplete="off" autocapitalize="off"><button id="s">Buscar</button></div>
 <div class="row" style="margin-top:8px"><button class="alt" id="scan" style="flex:1">📷 Escanear código de barras</button><button class="alt" id="upd" title="Actualizar precios">🔄</button></div>
 <div id="res"><div class="msg">Escanea un código o escribe lo que buscas.</div></div></div>
-<div id="vc" style="display:none"></div><div id="va" style="display:none"></div><div id="vb" style="display:none"></div><div id="vl" style="display:none"></div><div id="vk" style="display:none"></div>
-<div id="comp" style="display:none;background:#fdecea;border:2px solid #d93025;color:#8a1c14;border-radius:10px;padding:10px;margin:8px 0;font-size:15px"><b>⚠ Este PIN ya lo usa otra persona.</b><br>Pide a tu jefe un PIN nuevo solo para ti. Cuando te lo dé, toca «Cambiar PIN» y entra con el nuevo.</div><button class="lnk" id="out">Cambiar PIN</button><div class="msg" style="font-size:12px;margin-top:0">Versión 27</div></div>
+<div id="vc" style="display:none"></div><div id="va" style="display:none"></div><div id="vb" style="display:none"></div><div id="vl" style="display:none"></div><div id="vk" style="display:none"></div><div id="vq" style="display:none"></div>
+<div id="comp" style="display:none;background:#fdecea;border:2px solid #d93025;color:#8a1c14;border-radius:10px;padding:10px;margin:8px 0;font-size:15px"><b>⚠ Este PIN ya lo usa otra persona.</b><br>Pide a tu jefe un PIN nuevo solo para ti. Cuando te lo dé, toca «Cambiar PIN» y entra con el nuevo.</div><button class="lnk" id="out">Cambiar PIN</button><div class="msg" style="font-size:12px;margin-top:0">Versión 28</div></div>
 <div id="perfil" style="display:none"><div class="msg" style="font-size:17px;color:#333"><b>Antes de continuar</b><br>Escribe tu nombre completo y elige tu sucursal.<br><small>Se guardan solo para saber cuántas veces se usa la app.</small></div>
 <input type="text" id="pn" placeholder="Nombre completo" autocomplete="name" style="width:100%;margin-bottom:8px">
 <select id="ps" style="width:100%;font-size:18px;padding:12px;border:2px solid #ddd;border-radius:10px;background:#fff;margin-bottom:8px"></select>
@@ -111,7 +111,7 @@ function horario(){try{var h=JSON.parse(localStorage.getItem('pl_hor')||'null');
 function hourOK(){var f=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).replace(/\s/g,' ');var h=parseInt(f.slice(11,13),10)%24,hr=horario();return (h>=hr.ini&&h<hr.fin)||!!(hr.extra&&f<=hr.extra)}
 function HORARIO(){var hr=horario();return 'Fuera de horario. La consulta funciona de '+hr.ini+':00 a '+hr.fin+':00.'}
 function lockReason(){if(!hourOK()||(srvHor&&Date.now()-srvHor<10*60*1000))return HORARIO();if(meta&&Date.now()-(meta.validado||0)>2*864e5)return 'Pasaron más de 2 días sin validar tu acceso. Conéctate a internet y toca Reintentar.';return ''}
-var APPV='27';
+var APPV='28';
 function getPerfil(){try{return JSON.parse(localStorage.getItem('pl_perfil')||'null')}catch(e){return null}}
 function needPerfil(){var p=getPerfil();return !p||!p.nombre||!p.sucursal||p.v!==APPV}
 function sucList(){try{return JSON.parse(localStorage.getItem('pl_suc')||'[]')}catch(e){return[]}}
@@ -180,7 +180,7 @@ var pr=o.pu>0?'<div class="pr">'+money(o.pu)+'</div>':'<div class="pr" style="fo
 var gh=o.g===1&&o.pu>0?gHTML(o):'';var mt=o.g===2?mHTML(o):'';var mh=gh?'':may?'<div class="may"><span>Mayoreo desde '+esc(o.qm)+' pzas</span><span>'+money(o.pm)+'</span></div>':'';
 var sub=[o.pres,o.uv?'precio por '+o.uv:''].filter(Boolean).join(' · ');var bx=o.cc?'<div class="box">'+(/^bulto/i.test(o.uv)?'Bulto':'Caja')+' con '+esc(String(o.cc).replace(/\bpzs\b/i,'pzas'))+'</div>':'';
 var bad=o.vig?'':'<div class="bad">NO VIGENTE · REVISAR</div>';var dsc=(o.desc&&o.nombre&&sa(o.desc)!==sa(o.nombre))?'<div class="sub" style="font-weight:700">'+esc(o.desc)+'</div>':'';
-h+='<div class="card">'+img+'<div class="bd"><div class="nm">'+esc(o.nombre||o.desc)+'</div>'+dsc+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+bx+bad+(gh?'':pr)+gh+mh+mt+pedirHTML(o,ix)+'<div class="cd">Clave: '+esc(o.clave)+(o.alt?' · Código: '+esc(o.alt):'')+'</div></div></div>'});
+h+='<div class="card">'+img+'<div class="bd"><div class="nm">'+esc(o.nombre||o.desc)+'</div>'+dsc+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+bx+bad+(gh?'':pr)+gh+mh+mt+pedirHTML(o,ix)+'<button class="alt addq" data-i="'+ix+'" style="margin-top:8px;padding:8px 12px">🧾 Cotizar</button>'+'<div class="cd">Clave: '+esc(o.clave)+(o.alt?' · Código: '+esc(o.alt):'')+'</div></div></div>'});
 if(sc.length>r.length)h+='<div class="msg">Mostrando '+r.length+' de '+sc.length+'.</div><button class="alt" id="more" style="width:100%;margin-bottom:8px">Mostrar más ('+Math.min(20,sc.length-r.length)+')</button>';
 $('res').innerHTML=h;var mb=$('more');if(mb)mb.onclick=function(){render(cur.sc,cur.q,cur.n+20)}}
 function search(q){q=String(q||'').trim();if(!q)return;bump('co');clearTimeout(ft);ft=setTimeout(function(){update()},45000);
@@ -235,6 +235,69 @@ function unGuess(o){if(o.cc)return /^bulto/i.test(o.uv)?'Bulto':'Caja';var u=Str
 function unSel(attr,sel){var h='<select '+attr+'>';UN.forEach(function(u){h+='<option'+(u===sel?' selected':'')+'>'+u+'</option>'});return h+'</select>'}
 function pedirHTML(o,i){if(rolNow()==='bodega')return '';return '<div class="pedir"><button class="alt q" data-d="-1">−</button><input class="qn" type="number" inputmode="numeric" min="1" value="1"><button class="alt q" data-d="1">+</button>'+unSel('class="un"',unGuess(o))+'<button class="addp" data-i="'+i+'">➕ Pedir</button><button class="alt addl" data-i="'+i+'">🏷 Etiqueta</button></div>'}
 function addCart(o,n,u){n=Math.max(1,Math.min(9999,n||1));var f=null;cart.forEach(function(it){if(it.clave===o.clave&&it.unidad===u)f=it});if(f)f.cant=Math.min(9999,f.cant+n);else cart.push({clave:o.clave,nombre:o.desc||o.nombre,unidad:u,cant:n});lsSet('pl_cart',cart);tabsRender()}
+// ---------- cotización ----------
+var cot=ls('pl_cot',null)||{n:'',d:0,l:[]},cotRes=[],cotMsg='';
+function cotSave(){lsSet('pl_cot',cot)}
+function cotStep(l){return l.g===1?0.25:(l.g===2?0.5:1)}
+function cotMin(l){return l.g===1?0.05:(l.g===2?0.5:1)}
+function cotU(l){return l.g===1?' kg':''}
+function cotPrecio(l){return (l.pm>0&&l.qm>0&&l.pm<l.pu&&l.q>=l.qm)?l.pm:l.pu}
+function cotLinea(l){return Math.round(l.q*cotPrecio(l)*100)/100}
+function cotTot(){var s=0;cot.l.forEach(function(l){s+=cotLinea(l)});s=Math.round(s*100)/100;var d=Math.min(100,Math.max(0,parseFloat(cot.d)||0)),dd=Math.round(s*d)/100;return{s:s,d:d,dd:dd,t:Math.round((s-dd)*100)/100}}
+function cotNum(n){return (Math.round(n*100)/100).toString().replace('.',',')}
+function cotAdd(o,q){if(!(o.pu>0))return false;q=q>0?q:1;var l=cot.l.filter(function(x){return x.k===o.clave})[0];if(l)l.q=Math.round((l.q+q)*100)/100;else cot.l.push({k:o.clave,nm:o.nombre||o.desc,pu:o.pu,pm:o.pm,qm:o.qm,g:o.g,q:q});cotSave();tabsRender();return true}
+function cotBuscar(txt){txt=String(txt||'').trim();cotRes=[];cotMsg='';if(!txt){renderQ();return}var q=1,m=txt.match(/^(\d+(?:[.,]\d+)?)\s*\*\s*(.+)$/);if(m){q=parseFloat(m[1].replace(',','.'))||1;txt=m[2].trim()}
+var sc=rows.length?find(txt):[];if(!sc.length){cotMsg='No encontré "'+txt+'".'}
+else if(sc[0].s>=400||sc.length===1){var o=sc[0].o;if(cotAdd(o,q))cotMsg='✔ Agregado: '+(o.nombre||o.desc);else cotMsg='Ese producto no tiene precio. Pregunta al encargado.'}
+else{cotRes=sc.slice(0,8).map(function(x){return{o:x.o,q:q}});cotMsg='Elige el producto:'}
+renderQ()}
+function cotTexto(){var T=cotTot(),f=new Date(),h='*Cotización · Dulcería Lupita*\n';if(cot.n)h+='Cliente: '+cot.n+'\n';h+='Fecha: '+('0'+f.getDate()).slice(-2)+'/'+('0'+(f.getMonth()+1)).slice(-2)+'/'+f.getFullYear()+'\n\n';
+cot.l.forEach(function(l){h+=cotNum(l.q)+cotU(l)+' × '+l.nm+' — '+money(cotPrecio(l))+' = '+money(cotLinea(l))+'\n'});
+h+='\n';if(T.d>0)h+='Subtotal: '+money(T.s)+'\nDescuento '+cotNum(T.d)+'%: -'+money(T.dd)+'\n';h+='*Total: '+money(T.t)+'*\n\nAcatlán de Osorio, Puebla · WhatsApp 953 213 2939';return h}
+function cotImg(){return new Promise(function(ok,no){var im=new Image();im.onload=function(){var W=900,pad=28,hh=Math.round(im.height*W/im.width),T=cotTot(),mc=document.createElement('canvas').getContext('2d'),FN='Arial, Helvetica, sans-serif';
+function wrap(t,mw,font){mc.font=font;var w=String(t).split(' '),ls2=[],c='';w.forEach(function(x){var n=c?c+' '+x:x;if(mc.measureText(n).width>mw&&c){ls2.push(c);c=x}else c=n});if(c)ls2.push(c);return ls2.slice(0,2)}
+var mw=W-2*pad-170,R=cot.l.map(function(l){var nl=wrap(l.nm,mw,'bold 22px '+FN);return{l:l,nl:nl,h:nl.length*28+30}});
+var H=hh+(cot.n?60:30)+R.reduce(function(a,r){return a+r.h+8},0)+(T.d>0?90:30)+120;
+var cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);c.drawImage(im,0,0,W,hh);
+var y=hh+34;c.fillStyle='#333';c.font='20px '+FN;var f=new Date();var fs=('0'+f.getDate()).slice(-2)+'/'+('0'+(f.getMonth()+1)).slice(-2)+'/'+f.getFullYear();
+if(cot.n){c.font='bold 24px '+FN;c.fillText('Cliente: '+cot.n,pad,y);c.font='20px '+FN;c.textAlign='right';c.fillText(fs,W-pad,y);c.textAlign='left';y+=36}else{c.textAlign='right';c.fillText(fs,W-pad,y);c.textAlign='left';y+=6}
+R.forEach(function(r,i){c.fillStyle=i%2?'#fff':'#fdf1f6';c.fillRect(pad-10,y-4,W-2*pad+20,r.h+4);c.fillStyle='#222';c.font='bold 22px '+FN;r.nl.forEach(function(t,k){c.fillText(t,pad,y+22+k*28)});
+var by=y+22+(r.nl.length-1)*28+24;c.fillStyle='#777';c.font='19px '+FN;var mayo=(r.l.pm>0&&r.l.qm>0&&r.l.pm<r.l.pu&&r.l.q>=r.l.qm)?' (mayoreo)':'';c.fillText(cotNum(r.l.q)+cotU(r.l)+' × '+money(cotPrecio(r.l))+mayo,pad,by);
+c.fillStyle='#222';c.font='bold 24px '+FN;c.textAlign='right';c.fillText(money(cotLinea(r.l)),W-pad,y+22);c.textAlign='left';y+=r.h+8});
+y+=14;c.strokeStyle='#c2185b';c.lineWidth=3;c.beginPath();c.moveTo(pad,y);c.lineTo(W-pad,y);c.stroke();y+=34;
+if(T.d>0){c.fillStyle='#555';c.font='22px '+FN;c.fillText('Subtotal',pad,y);c.textAlign='right';c.fillText(money(T.s),W-pad,y);c.textAlign='left';y+=34;c.fillText('Descuento '+cotNum(T.d)+'%',pad,y);c.textAlign='right';c.fillText('-'+money(T.dd),W-pad,y);c.textAlign='left';y+=44}
+c.fillStyle='#c2185b';c.font='bold 36px '+FN;c.fillText('Total',pad,y+8);c.textAlign='right';c.fillText(money(T.t),W-pad,y+8);c.textAlign='left';
+c.fillStyle='#888';c.font='17px '+FN;c.textAlign='center';c.fillText('Precios sujetos a cambio sin previo aviso',W/2,H-24);
+cv.toBlob(function(b){b?ok(b):no(new Error('blob'))},'image/png')};im.onerror=function(){no(new Error('img'))};im.src='marca/cotizacion_header.jpg'})}
+function cotShare(){if(!cot.l.length)return;cotImg().then(function(b){var fl=new File([b],'cotizacion-dulceria-lupita.png',{type:'image/png'});
+if(navigator.canShare&&navigator.canShare({files:[fl]})){return navigator.share({files:[fl],title:'Cotización Dulcería Lupita'}).catch(function(){})}
+var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cotizacion-dulceria-lupita.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);cotMsg='Imagen descargada. Envíala por WhatsApp desde tu galería.';renderQ()}).catch(function(){cotMsg='No se pudo crear la imagen. Usa «Copiar texto».';renderQ()})}
+function cotPrint(){if(!cot.l.length)return;var T=cotTot(),h='<img src="marca/cotizacion_header.jpg" style="width:100%;display:block;margin-bottom:10px">'+(cot.n?'<h3>Cliente: '+esc(cot.n)+'</h3>':'')+'<table><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Importe</th></tr>';
+cot.l.forEach(function(l){h+='<tr><td>'+esc(l.nm)+'</td><td>'+cotNum(l.q)+cotU(l)+'</td><td>'+money(cotPrecio(l))+'</td><td>'+money(cotLinea(l))+'</td></tr>'});
+h+='</table>';if(T.d>0)h+='<p>Subtotal: '+money(T.s)+' · Descuento '+cotNum(T.d)+'%: -'+money(T.dd)+'</p>';h+='<h2 style="text-align:right">Total: '+money(T.t)+'</h2>';$('prt').innerHTML=h;window.print()}
+function renderQ(){var T=cotTot(),h='<div class="kh" style="margin-top:4px">🧾 Cotización</div><input type="text" id="cqn" placeholder="Nombre del cliente (opcional)" value="'+esc(cot.n)+'" style="width:100%;margin-bottom:8px" autocomplete="off">'
++'<div class="row"><input type="text" id="cqs" placeholder="Código o nombre (ej. 3*00622)" autocomplete="off" autocapitalize="off"><button id="cqb">Buscar</button></div>';
+if(cotMsg)h+='<div class="msg'+(cotMsg.indexOf('✔')===0?' ok':'')+'" style="font-size:16px">'+esc(cotMsg)+'</div>';
+cotRes.forEach(function(r,i){h+='<button class="alt" data-a="cqp" data-i="'+i+'" style="width:100%;text-align:left;margin:4px 0;font-size:15px">'+esc(r.o.nombre||r.o.desc)+' · '+(r.o.pu>0?money(r.o.pu):'sin precio')+(r.o.vig?'':' · NO VIGENTE')+'</button>'});
+if(!cot.l.length&&!cotRes.length)h+='<div class="msg">Agrega productos: escribe el código o el nombre y presiona Enter.<br><small>También puedes tocar «🧾 Cotizar» en un producto de Precios.</small></div>';
+cot.l.forEach(function(l,i){var ml=(l.pm>0&&l.qm>0&&l.pm<l.pu&&l.q>=l.qm);h+='<div class="ki"><b>'+esc(l.nm)+'</b><small>'+esc(l.k)+(l.g===1?' · por kilo':'')+(l.g===2?' · se vende por mitad':'')+'</small><div class="pr">'+money(cotPrecio(l))+(ml?' <small>(mayoreo)</small>':'')+' × <button class="alt q" data-a="cqm" data-i="'+i+'" style="padding:6px 12px">−</button> <input type="number" class="cqq" data-i="'+i+'" value="'+l.q+'" min="'+cotMin(l)+'" step="any" inputmode="decimal" style="width:70px;text-align:center;padding:6px;font-size:18px"> <button class="alt q" data-a="cqa" data-i="'+i+'" style="padding:6px 12px">+</button>'+cotU(l)+'</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span style="font-size:20px">Importe: <b>'+money(cotLinea(l))+'</b></span><button class="alt" data-a="cqx" data-i="'+i+'" style="padding:6px 12px">✕ Quitar</button></div></div>'});
+if(cot.l.length){h+='<div class="row" style="margin-top:10px;align-items:center"><span style="flex:1;font-weight:700">Descuento general</span><input type="number" id="cqd" value="'+(T.d||'')+'" placeholder="0" min="0" max="100" inputmode="decimal" style="width:80px;text-align:center"><span style="padding:0 6px">%</span></div>'
++'<div style="background:#2a1830;color:#fff;border-radius:12px;padding:12px 16px;margin:10px 0;display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700">Total ('+cot.l.length+' art.)</span><span style="font-size:30px;font-weight:800">'+money(T.t)+'</span></div>'
++'<div class="row"><button id="cqsh" style="flex:1">📤 Compartir imagen</button></div><div class="row" style="margin-top:8px"><button class="alt" id="cqct" style="flex:1">💬 Copiar texto</button><button class="alt" id="cqpr" style="flex:1">🖨 Imprimir</button></div><div class="row" style="margin-top:8px"><button class="alt" id="cqcl" style="flex:1">🗑 Limpiar cotización</button></div>'}
+$('vq').innerHTML=h;var s=$('cqs');if(s&&!cot.l.length)try{s.focus()}catch(e){}}
+function cotClick(e){var b=e.target.closest('button');if(!b)return;var a=b.dataset.a,i=parseInt(b.dataset.i,10);
+if(b.id==='cqb'){cotBuscar($('cqs').value);return}
+if(a==='cqp'){var r=cotRes[i];if(r){cotAdd(r.o,r.q);cotMsg='✔ Agregado: '+(r.o.nombre||r.o.desc);cotRes=[];renderQ()}return}
+if(a==='cqm'||a==='cqa'){var l=cot.l[i];if(!l)return;var n=Math.round((l.q+(a==='cqa'?1:-1)*cotStep(l))*100)/100;l.q=Math.max(cotMin(l),n);cotSave();renderQ();return}
+if(a==='cqx'){cot.l.splice(i,1);cotSave();tabsRender();renderQ();return}
+if(b.id==='cqsh'){cotShare();return}
+if(b.id==='cqct'){copiarTxt(cotTexto()).then(function(){cotMsg='✔ Texto copiado. Pégalo en WhatsApp.';renderQ()}).catch(function(){cotMsg='No se pudo copiar.';renderQ()});return}
+if(b.id==='cqpr'){cotPrint();return}
+if(b.id==='cqcl'){if(!confirm('¿Borrar toda la cotización?'))return;cot={n:'',d:0,l:[]};cotRes=[];cotMsg='';cotSave();tabsRender();renderQ()}}
+function cotChange(e){var t=e.target;if(t.id==='cqn'){cot.n=t.value.trim().slice(0,80);cotSave();return}
+if(t.id==='cqd'){cot.d=Math.min(100,Math.max(0,parseFloat(t.value)||0));cotSave();renderQ();return}
+if(t.classList.contains('cqq')){var l=cot.l[parseInt(t.dataset.i,10)];if(!l)return;var v=parseFloat(String(t.value).replace(',','.'));l.q=v>0?Math.round(v*100)/100:cotMin(l);cotSave();renderQ()}}
+function cotKey(e){if(e.key==='Enter'&&e.target.id==='cqs'){e.preventDefault();cotBuscar(e.target.value)}}
 // ---------- cambios de precio ----------
 function camGet(){var c=ls('pl_cam',null);return c&&c.c?c:{c:[],ts:''}}
 function camHoy(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City'}).format(new Date())}
@@ -253,7 +316,7 @@ Object.keys(por).sort().reverse().forEach(function(f){var p=f.split('-');h+='<di
 l.forEach(function(x){var pr='';if(t==='eliminado')pr='Antes: '+(x[4]!=null?money(x[4]):'—');else if(t==='alta')pr='Precio: '+money(x[5])+(x[7]&&x[7]!=='-'?' · Mayoreo: '+esc(x[7]):'');else pr=(x[4]!=null?money(x[4]):'—')+' → <span class="'+CT[t][1]+'"><b>'+(x[5]!=null?money(x[5]):'—')+'</b></span>'+(x[6]!==x[7]?'<br><small>Mayoreo: '+esc(x[6]||'—')+' → '+esc(x[7]||'—')+'</small>':'');
 h+='<div class="ki"><b>'+esc(x[3])+'</b><small>'+esc(x[2])+(x[0]>v?' · 🆕 sin ver':'')+'</small><div class="pr">'+pr+'</div></div>'})})});
 $('vk').innerHTML=h}
-function tabsRender(){var r=rolNow(),t=[['p','🔍 Precios']];
+function tabsRender(){var r=rolNow(),t=[['p','🔍 Precios'],['q','🧾 Cotización'+(cot.l.length?' ('+cot.l.length+')':'')]];
 if(r!=='bodega')t.push(['c','🛒 Mi pedido'+(cart.length?' ('+cart.length+')':'')]);
 if(r!=='bodega')t.push(['l','🏷 Etiquetas'+(etqs.length?' ('+etqs.length+')':'')]);
 t.push(['k','🔔 Cambios'+(camN()?' ('+camN()+')':'')]);
@@ -261,9 +324,9 @@ if(r==='encargado')t.push(['a','✅ Autorizar'+(est&&est.pendiente&&est.pendient
 if(r==='bodega'){var n=est&&est.pedidos?est.pedidos.filter(function(p){return p.estado!=='Surtido'}).length:0;t.push(['b','📦 Surtir'+(n?' ('+n+')':'')])}
 if(!t.some(function(x){return x[0]===vista}))vista='p';
 var h='';t.forEach(function(x){h+='<button data-v="'+x[0]+'" class="'+(x[0]===vista?'on':'')+'">'+x[1]+'</button>'});
-$('tabs').innerHTML=h;$('tabs').style.display='flex';['p','c','a','b','l','k'].forEach(function(v){$('v'+v).style.display=v===vista?'block':'none'})}
-function setTab(v){vista=v;tabsRender();if(v==='k'){renderK();return}if(v!=='p'){paint();refrescar()}}
-function paint(){if(vista==='k')renderK();else if(vista==='l')renderL();else if(vista==='c')renderCart();else if(vista==='a')renderA();else if(vista==='b')renderB()}
+$('tabs').innerHTML=h;$('tabs').style.display='flex';['p','c','a','b','l','k','q'].forEach(function(v){$('v'+v).style.display=v===vista?'block':'none'})}
+function setTab(v){vista=v;tabsRender();if(v==='k'){renderK();return}if(v==='q'){renderQ();return}if(v!=='p'){paint();refrescar()}}
+function paint(){if(vista==='q')renderQ();else if(vista==='k')renderK();else if(vista==='l')renderL();else if(vista==='c')renderCart();else if(vista==='a')renderA();else if(vista==='b')renderB()}
 function msgHTML(){return pm.t?'<div class="msg '+(pm.ok?'ok':'err')+'" style="font-size:16px">'+esc(pm.t)+'</div>':''}
 function refrescar(silent){if(!navigator.onLine||!pin)return Promise.resolve();return api('estado').then(function(d){
 if(d&&d.ok){est=d;lsSet('pl_est',d);lsSet('pl_rol',{rol:d.rol,suc:d.sucursal||''});
@@ -354,6 +417,8 @@ if(vista==='c'){if(t.dataset.a==='n')cart[i].cant=Math.max(1,Math.min(9999,parse
 ['vc','va','vb'].forEach(function(v){$(v).addEventListener('click',pedClick);$(v).addEventListener('change',pedChange)});
 $('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.v){pm.t='';setTab(b.dataset.v)}});
 $('res').addEventListener('input',function(e){var t=e.target;if(!t.classList||!t.classList.contains('gg'))return;var g=parseFloat(String(t.value).replace(',','.')),out=t.parentNode.querySelector('.go');if(!(g>0)){out.textContent='—';return}var kg=g/1000,pu=+t.dataset.pu,pm=+t.dataset.pm,qm=+t.dataset.qm,p=(pm>0&&qm>0&&pm<pu&&kg>=qm)?pm:pu;out.textContent=money(Math.round(kg*p*100)/100)});
+$('vq').addEventListener('click',cotClick);$('vq').addEventListener('change',cotChange);$('vq').addEventListener('keydown',cotKey);
+$('res').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!b.classList.contains('addq'))return;var o=cur.sc[parseInt(b.dataset.i,10)].o;if(cotAdd(o,1)){b.textContent='✓ En cotización ('+cot.l.length+')';setTimeout(function(){b.textContent='🧾 Cotizar'},1500)}else{b.textContent='Sin precio';setTimeout(function(){b.textContent='🧾 Cotizar'},1500)}});
 $('res').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var c=b.closest('.pedir');if(!c)return;var inp=c.querySelector('.qn');
 if(b.classList.contains('q')){inp.value=Math.max(1,(parseInt(inp.value,10)||1)+parseInt(b.dataset.d,10));return}
 if(b.classList.contains('addl')){var o2=cur.sc[parseInt(b.dataset.i,10)].o;var ya=etqs.some(function(x){return x.clave===o2.clave});if(!ya){etqs.push({clave:o2.clave,nombre:o2.desc||o2.nombre});lsSet('pl_etq',etqs);tabsRender()}b.textContent=ya?'Ya está en etiquetas':'✓ En etiquetas';setTimeout(function(){b.textContent='🏷 Etiqueta'},1400);return}
